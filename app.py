@@ -228,7 +228,7 @@ your artwork is sharp enough to print. If it is, we size your cover to
 KDP's exact template — spine, bleed, safe zones, barcode area — for
 Kindle, paperback, and hardcover.</div>
 <div class="service"><b>2. Interior check</b><br>Font and letter size,
-embedded fonts, margins, gutter. The small stuff that gets whole
+embedded fonts, margins, gutter, page numbers. The small stuff that gets whole
 books bounced.</div>
 <div class="service"><b>3. Format matching</b><br>All your formats
 wearing the same cover, with your name on every front — Kindle,
@@ -263,6 +263,29 @@ name off the front cover</b> just to get it done.</p>
 format-matching service exists because of that hardcover: every format
 of your book should wear the same cover, with your name on every
 front. Like mine should have been.</p>
+</div>
+
+<div class="card">
+<h2>Already published it anyway? We can still fix it.</h2>
+<p>Plenty of authors hit the same wall I did — and did the same thing
+I did. They got frustrated, said "heck with it," and published anyway:
+wrong picture, name missing off the front, no page numbers, an
+interior they know isn't right. If that's your book, it is <b>not</b> stuck that way.</p>
+<p>KDP lets you replace the cover and the interior on a book that's
+already published. Your book <b>stays on sale</b> with the old files
+while Amazon reviews the new ones, and you do <b>not</b> need a new
+ISBN. Send us the cover you wish you'd published with — or just tell
+us what's wrong with the one that's up — and we rebuild it to KDP's
+exact template for your format and page count. Interiors too: if you
+published with margins, fonts, or missing page numbers you know are off, we check and fix
+those as well.</p>
+<p>Same price as everything else here: $17.99 per book, one time.
+Same promise: if KDP bounces a file we built, we fix it again free
+until it's accepted. It's exactly what we're doing with my own
+hardcover.</p>
+<p><b>And the whole time we are fixing it, your book stays live and
+on sale.</b> Nothing comes down, nothing pauses — the fix happens
+first, and your book only changes when the new files are approved.</p>
 </div>
 """ + free_offer + price_card()
     return _page("KDP Cover & Interior Fixing for Self-Publishers", body)
