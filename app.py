@@ -187,10 +187,16 @@ def free_checks_left() -> int:
 
 def price_card() -> str:
     if STRIPE_LINK:
-        buy = (f'<p><a class="btn buy" href="{html.escape(STRIPE_LINK)}" '
+        buy = (f'<p><b>Before you pay, read "How it works" near the '
+               f'top of this page</b> — every step, in order, '
+               f'including what happens right after you pay.</p>'
+               f'<p><a class="btn buy" href="{html.escape(STRIPE_LINK)}" '
                f'target="_blank" rel="noopener">Get my book fixed — '
                f'{PRICE_TEXT}</a></p>'
-               '<p class="muted small">Secure checkout by Stripe.</p>')
+               '<p class="muted small">Secure checkout by Stripe. The '
+               'moment you pay, your order is in — we email you where '
+               'to send your artwork. That is step 3 of "How it '
+               'works," above.</p>')
     else:
         buy = ('<p><a class="btn buy" href="/check">Start with the free '
                'cover check</a></p>'
@@ -216,7 +222,10 @@ def audio_card() -> str:
         buy = (f'<p><a class="btn buy" href="{html.escape(link)}" '
                f'target="_blank" rel="noopener">Get my audiobook — '
                f'$299</a></p>'
-               '<p class="muted small">Secure checkout by Stripe.</p>')
+               '<p class="muted small">Secure checkout by Stripe. '
+               'After you pay, we email you the next step — picking '
+               'your voice from real samples and sending us your '
+               'finished book file.</p>')
     else:
         buy = ('<p><a class="btn buy" href="/check">Tell us you want '
                'the audiobook</a></p>'
@@ -248,6 +257,35 @@ know exactly what they are getting.</p>
 $299, flat — the whole book, start to finish, on sale in the stores
 above.</p>
 {buy}
+</div>
+"""
+
+
+def how_it_works_card() -> str:
+    return """
+<div class="card">
+<h2>How it works — exactly what happens, in order</h2>
+<ol class="checks">
+<li><b>You pay $17.99</b> — one time, for one book — using the button
+in the price section below. (Or claim a free cover check while any
+are left — no card at all.)</li>
+<li><b>You fill out a short form</b> — your book's title, its formats,
+trim size, and page count. About two minutes.</li>
+<li><b>We email you back</b> and tell you exactly where to send your
+cover artwork. Nothing is uploaded to this website, and there is no
+account to create.</li>
+<li><b>First thing, we check your artwork is sharp enough to
+print.</b> If it is not — and it cannot be fixed — we tell you
+straight, and if you paid, <b>we refund your $17.99 in full</b>. We
+never keep money for a fix we cannot do.</li>
+<li><b>If it can print, we build your corrected cover</b> to KDP's
+exact template and email the print-ready file back to you, with
+plain instructions for uploading it.</li>
+<li><b>If Amazon ever bounces a file we built,</b> we fix it again
+free — as many times as it takes, until KDP accepts it.</li>
+</ol>
+<p>That's the whole thing. No subscription, nothing else to buy,
+and you hear from a person — not a portal.</p>
 </div>
 """
 
@@ -294,6 +332,8 @@ wearing the same cover, with your name on every front — Kindle,
 paperback, and hardcover, matched.</div>
 </div>
 </div>
+
+{how_it_works_card()}
 
 <div class="card">
 <h2>The guarantee, in plain words</h2>
