@@ -62,6 +62,8 @@ BASE_DIR = Path(__file__).resolve().parent
 LOGO_FILE = BASE_DIR / "assets" / "logo.png"
 CLAIMS_DIR = BASE_DIR / "claims"
 CLAIMS_FILE = CLAIMS_DIR / "claims.jsonl"
+REVIEWS_DIR = BASE_DIR / "reviews"
+REVIEWS_FILE = REVIEWS_DIR / "reviews.jsonl"
 
 # The Stripe payment link for the FixMyCover product ($17.99 one-time)
 # on Randy's existing Stripe account — the same account FixMyMerch
@@ -131,6 +133,21 @@ a.btn.buy:hover{background:var(--accent-dark)}
 border-radius:8px;padding:3px 12px;font-size:14px;letter-spacing:.4px;
 vertical-align:middle;margin-left:8px}
 .small{font-size:15px}
+textarea{width:100%;padding:10px 12px;font-size:15px;border:1px solid #b9bed6;
+border-radius:8px;background:#fff;font-family:inherit}
+.review{border-top:1px solid var(--line);padding:14px 0 4px}
+.review:first-of-type{border-top:0}
+.stars{color:var(--warn);font-size:17px;letter-spacing:2px}
+.case{background:#f2f4fa;border:1px solid var(--line);border-radius:10px;
+padding:14px 16px;margin:0 0 12px}
+.case b{color:var(--brand)}
+.adminbox{background:#fff8ec;border:1px solid #ecd9ac;border-radius:10px;
+padding:14px 16px;margin:0 0 14px}
+button.mini{margin-top:8px;margin-right:8px;background:var(--brand);color:#fff;
+border:0;padding:8px 14px;font-size:14px;font-weight:700;border-radius:8px;
+cursor:pointer}
+button.mini.danger{background:var(--accent)}
+button.mini.danger:hover{background:var(--accent-dark)}
 """
 
 PAGE_HEAD = """<!DOCTYPE html>
@@ -188,6 +205,48 @@ check, and every format of that book — Kindle, paperback, and
 hardcover. If Amazon bounces a cover we built, we fix it again free,
 as many times as it takes, until KDP accepts it. There are no other
 charges and nothing renews.</p>
+{buy}
+</div>
+"""
+
+
+def audio_card() -> str:
+    link = os.environ.get("FIXMYCOVER_AUDIO_STRIPE_LINK", "").strip()
+    if link:
+        buy = (f'<p><a class="btn buy" href="{html.escape(link)}" '
+               f'target="_blank" rel="noopener">Get my audiobook — '
+               f'$299</a></p>'
+               '<p class="muted small">Secure checkout by Stripe.</p>')
+    else:
+        buy = ('<p><a class="btn buy" href="/check">Tell us you want '
+               'the audiobook</a></p>'
+               '<p class="muted small">Claim a free cover check and '
+               'mention the audiobook — we will email you the order '
+               'link.</p>')
+    return f"""
+<div class="card">
+<h2>NEW — Add an audiobook: $299 flat</h2>
+<p>We turn your finished book into a full audiobook. You pick the
+voice from real samples — deep, warm, bright, your call. We narrate
+every chapter, listen through the whole book to catch mistakes, fix
+what we hear, and build the opening credits, closing credits, and the
+free listening sample every store requires. Then <b>we hand you the
+finished audiobook</b> — every file in the exact format the stores ask
+for, plus a plain-words sheet showing where to upload it and which
+box to tick. You can put it on sale anywhere that accepts AI-narrated
+audiobooks: <b>Spotify, Google Play Books, Kobo</b>, and the
+distributors that carry them, like Author's Republic.</p>
+<p><b>One thing straight, before you pay:</b> Audible does not accept
+AI-narrated audiobooks made outside Amazon — not from us, and not
+from you. Over there it is human narrators, or Amazon's own AI voices
+if they invite you. So the audiobook we make cannot go on Audible,
+and we will not pretend it can. Everywhere else, it can — and it is
+labeled honestly as AI-narrated, in plain words, so your listeners
+know exactly what they are getting.</p>
+<p class="price">$299 per book. One time. Not monthly.</p>
+<p>A human narrator charges $1,500 and up for the same book. Ours is
+$299, flat — the whole book, start to finish, on sale in the stores
+above.</p>
 {buy}
 </div>
 """
@@ -287,7 +346,7 @@ hardcover.</p>
 on sale.</b> Nothing comes down, nothing pauses — the fix happens
 first, and your book only changes when the new files are approved.</p>
 </div>
-""" + free_offer + price_card()
+""" + audio_card() + free_offer + results_card() + price_card()
     return _page("KDP Cover & Interior Fixing for Self-Publishers", body)
 
 
@@ -414,6 +473,210 @@ def claims_text() -> str:
         f"{c.get('when','')}\n" for c in rows)
 
 
+# ------------------------------------------------------ reviews store
+# Public reviews: anyone can submit praise or a complaint. A review
+# does NOT appear on the site until the owner approves it on the
+# owner page (/reviews-admin, same key as /claims). The owner can
+# approve, edit, or delete any review there. Stored as JSON lines,
+# same arrangement as claims.
+
+def read_reviews() -> list:
+    try:
+        lines = REVIEWS_FILE.read_text(encoding="utf-8").splitlines()
+    except FileNotFoundError:
+        return []
+    out = []
+    for ln in lines:
+        ln = ln.strip()
+        if not ln:
+            continue
+        try:
+            out.append(json.loads(ln))
+        except ValueError:
+            continue
+    return out
+
+
+def write_reviews(rows: list) -> None:
+    REVIEWS_DIR.mkdir(parents=True, exist_ok=True)
+    with _CLAIMS_LOCK:
+        with REVIEWS_FILE.open("w", encoding="utf-8") as f:
+            for r in rows:
+                f.write(json.dumps(r) + "\n")
+
+
+def save_review(review: dict) -> None:
+    rows = read_reviews()
+    rows.append(review)
+    write_reviews(rows)
+
+
+def _stars(n) -> str:
+    try:
+        n = int(n)
+    except (TypeError, ValueError):
+        n = 5
+    n = max(1, min(5, n))
+    return "★" * n + "☆" * (5 - n)
+
+
+def results_card() -> str:
+    approved = [r for r in read_reviews()
+                if r.get("status") == "approved"]
+    if approved:
+        items = ""
+        for r in approved:
+            book = (f' — <i>{html.escape(r.get("book", ""))}</i>'
+                    if r.get("book") else "")
+            items += (f'<div class="review"><span class="stars">'
+                      f'{_stars(r.get("rating", 5))}</span><br>'
+                      f'{html.escape(r.get("text", ""))}<br>'
+                      f'<span class="muted small">— '
+                      f'{html.escape(r.get("name", ""))}{book}</span>'
+                      f'</div>')
+        reviews_html = f"""
+<h2 style="margin-top:22px">What authors say</h2>
+{items}
+"""
+    else:
+        reviews_html = """
+<p class="muted">No reviews posted yet — the first two jobs were the
+owner's own books, above. If we fixed yours, your words belong here,
+good or bad.</p>
+"""
+    return f"""
+<div class="card">
+<h2>Proof it works — our first two jobs</h2>
+<p>FixMyCover's first two jobs were the owner's own family's books.
+No hired testimonials — the results, in plain words:</p>
+<div class="case"><b><i>Jesus Never Fails</i> by Pamela A. Payne</b>
+(134 pages, 6×9). The paperback cover passed Amazon's print check
+<b>the first time it was uploaded</b>. The hardcover passed on the
+first fix. All three formats — Kindle, paperback, hardcover — are
+live on Amazon now.</div>
+<div class="case"><b><i>Know Your Job, Do Your Job</i> by Randy
+Payne</b> (208 pages, 6×9). The hardcover now wears the <b>same cover
+as the paperback</b>, with the author's name back on the front where
+it belongs. The interior was rebuilt with <b>page numbers you can
+actually read</b> — big, clear, on every page — after the original
+printing shipped with numbers so small and broken up that whole
+sections had none.</div>
+{reviews_html}
+<p><a class="btn" href="/review">Leave a review — praise or vent</a></p>
+<p class="muted small">Reviews are read by the owner before they
+appear here. Praise and complaints both get posted — that's the
+deal. Spam and abuse don't.</p>
+</div>
+"""
+
+
+def review_page(error: str = "") -> bytes:
+    err = (f'<div class="err"><b>That didn\'t go through:</b> '
+           f'{html.escape(error)}</div>') if error else ""
+    star_opts = "".join(
+        f'<option value="{n}"{" selected" if n == 5 else ""}>'
+        f'{"★" * n}{"☆" * (5 - n)}</option>' for n in (5, 4, 3, 2, 1))
+    body = f"""
+<div class="card">
+<h1>Leave a review</h1>
+<p>Did FixMyCover fix your book? Say so. Did we get something wrong?
+Say that too — plain words help the next author, and they help us.
+Your review is read by the owner before it appears on the site.</p>
+{err}
+<form method="post" action="/review">
+<label for="rname">Your name</label>
+<input type="text" id="rname" name="name" required maxlength="120"
+placeholder="Your name">
+<label for="rbook">Your book title <span class="muted">(if you want it shown)</span></label>
+<input type="text" id="rbook" name="book" maxlength="200"
+placeholder="Book title">
+<label for="rrating">Your rating</label>
+<select id="rrating" name="rating">{star_opts}</select>
+<label for="rtext">Your review</label>
+<textarea id="rtext" name="text" required maxlength="2000" rows="6"
+placeholder="What happened with your book — good or bad, in plain words."></textarea>
+<button class="go" type="submit">Send my review</button>
+</form>
+</div>
+"""
+    return _page("Leave a Review", body)
+
+
+def review_thanks_page(name: str) -> bytes:
+    first = html.escape(name.split()[0]) if name.split() else "there"
+    body = f"""
+<div class="card">
+<h1>Thank you, {first}.</h1>
+<p>Your review is in. The owner reads every review before it appears
+on the site — praise and complaints both get posted. Watch the home
+page; yours will be there once it's read.</p>
+<p><a class="btn" href="/">Back to the home page</a></p>
+</div>
+"""
+    return _page("Review Received", body)
+
+
+def reviews_admin_page(key: str) -> bytes:
+    rows = read_reviews()
+    if not rows:
+        listing = "<p>No reviews yet.</p>"
+    else:
+        parts = []
+        for r in reversed(rows):
+            rid = html.escape(str(r.get("id", "")))
+            status = r.get("status", "pending")
+            toggle = "unapprove" if status == "approved" else "approve"
+            toggle_label = ("Take off the site" if status == "approved"
+                            else "Approve — put it on the site")
+            star_opts = "".join(
+                f'<option value="{n}"'
+                f'{" selected" if str(r.get("rating", 5)) == str(n) else ""}>'
+                f'{n} stars</option>' for n in (5, 4, 3, 2, 1))
+            parts.append(f"""
+<div class="adminbox">
+<b>{html.escape(r.get('name', ''))}</b>
+{' — <i>' + html.escape(r.get('book', '')) + '</i>' if r.get('book') else ''}
+· {_stars(r.get('rating', 5))} · <b>{html.escape(status.upper())}</b>
+· <span class="muted small">{html.escape(r.get('when', ''))}</span><br>
+{html.escape(r.get('text', ''))}
+<form method="post" action="/reviews-admin?key={html.escape(key)}">
+<input type="hidden" name="id" value="{rid}">
+<input type="hidden" name="action" value="{toggle}">
+<button class="mini" type="submit">{toggle_label}</button>
+</form>
+<form method="post" action="/reviews-admin?key={html.escape(key)}">
+<input type="hidden" name="id" value="{rid}">
+<input type="hidden" name="action" value="edit">
+<label>Name</label>
+<input type="text" name="name" value="{html.escape(r.get('name', ''), quote=True)}" maxlength="120">
+<label>Book title</label>
+<input type="text" name="book" value="{html.escape(r.get('book', ''), quote=True)}" maxlength="200">
+<label>Rating</label>
+<select name="rating">{star_opts}</select>
+<label>Review text</label>
+<textarea name="text" rows="4" maxlength="2000">{html.escape(r.get('text', ''))}</textarea>
+<button class="mini" type="submit">Save edits</button>
+</form>
+<form method="post" action="/reviews-admin?key={html.escape(key)}"
+onsubmit="return confirm('Delete this review for good?')">
+<input type="hidden" name="id" value="{rid}">
+<input type="hidden" name="action" value="delete">
+<button class="mini danger" type="submit">Delete</button>
+</form>
+</div>
+""")
+        listing = "".join(parts)
+    body = f"""
+<div class="card">
+<h1>Reviews — owner page</h1>
+<p>Every review ever sent, newest first. Approve puts it on the
+site; edits save in place; delete removes it for good.</p>
+{listing}
+</div>
+"""
+    return _page("Reviews — Owner", body)
+
+
 # ------------------------------------------------- owner notification
 # Same arrangement as FixMyMerch: configured only through environment
 # variables; the send runs on a background thread after the claim is
@@ -514,6 +777,17 @@ class Handler(BaseHTTPRequestHandler):
         if path in ("/check", "/check/"):
             self._send(200, check_page())
             return
+        if path in ("/review", "/review/"):
+            self._send(200, review_page())
+            return
+        if path in ("/reviews-admin", "/reviews-admin/"):
+            # Owner-only review moderation, same key as /claims.
+            # Without the key this path does not exist (404 below).
+            key_env = os.environ.get("CLAIMS_KEY", "")
+            key_given = parse_qs(parsed.query).get("key", [""])[0]
+            if key_env and secrets.compare_digest(key_given, key_env):
+                self._send(200, reviews_admin_page(key_given))
+                return
         if path in ("/logo.png", "/favicon.ico") and LOGO_FILE.exists():
             self._send(200, LOGO_FILE.read_bytes(), "image/png",
                        {"Cache-Control": "public, max-age=86400"})
@@ -536,20 +810,98 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         parsed = urlparse(self.path)
-        if parsed.path not in ("/check", "/check/"):
+        if parsed.path not in ("/check", "/check/", "/review",
+                               "/review/", "/reviews-admin",
+                               "/reviews-admin/"):
             self._send(404, b"not found", "text/plain")
             return
+        err_page = (review_page if parsed.path in ("/review",
+                                                   "/review/")
+                    else check_page)
         try:
             length = int(self.headers.get("Content-Length") or 0)
         except ValueError:
             length = 0
         if length <= 0 or length > MAX_BODY_BYTES:
-            self._send(400, check_page(
+            self._send(400, err_page(
                 "the form came through empty or too large. "
                 "Please try again."))
             return
         raw = self.rfile.read(length).decode("utf-8", "replace")
         fields = {k: v[0].strip() for k, v in parse_qs(raw).items()}
+
+        if parsed.path in ("/review", "/review/"):
+            # ---- a visitor leaving a review (praise or vent) ----
+            rname = fields.get("name", "")[:120]
+            rbook = fields.get("book", "")[:200]
+            rtext = fields.get("text", "")[:2000]
+            try:
+                rrating = int(fields.get("rating", "5"))
+                if not 1 <= rrating <= 5:
+                    rrating = 5
+            except ValueError:
+                rrating = 5
+            if not rname:
+                self._send(400, review_page("please enter your name."))
+                return
+            if not rtext:
+                self._send(400, review_page(
+                    "please write your review — even one line helps."))
+                return
+            review = {"id": secrets.token_hex(6), "name": rname,
+                      "book": rbook, "rating": rrating, "text": rtext,
+                      "when": _now_stamp(), "status": "pending"}
+            try:
+                save_review(review)
+            except OSError as e:
+                sys.stderr.write(f"FixMyCover reviews: save failed: "
+                                 f"{e}\n")
+                self._send(500, review_page(
+                    "something went wrong saving your review. Please "
+                    "try again in a minute."))
+                return
+            self._send(200, review_thanks_page(rname))
+            return
+
+        if parsed.path in ("/reviews-admin", "/reviews-admin/"):
+            # ---- owner moderation: approve / unapprove / edit / delete
+            key_env = os.environ.get("CLAIMS_KEY", "")
+            key_given = parse_qs(parsed.query).get("key", [""])[0]
+            if not (key_env
+                    and secrets.compare_digest(key_given, key_env)):
+                self._send(404, b"not found", "text/plain")
+                return
+            rid = fields.get("id", "")
+            action = fields.get("action", "")
+            rows = read_reviews()
+            target = next((r for r in rows if r.get("id") == rid),
+                          None)
+            if target is not None:
+                if action == "approve":
+                    target["status"] = "approved"
+                elif action == "unapprove":
+                    target["status"] = "pending"
+                elif action == "delete":
+                    rows = [r for r in rows if r.get("id") != rid]
+                elif action == "edit":
+                    target["name"] = fields.get("name", "")[:120] \
+                        or target.get("name", "")
+                    target["book"] = fields.get("book", "")[:200]
+                    target["text"] = fields.get("text", "")[:2000] \
+                        or target.get("text", "")
+                    try:
+                        rv = int(fields.get("rating", "5"))
+                        if 1 <= rv <= 5:
+                            target["rating"] = rv
+                    except ValueError:
+                        pass
+                try:
+                    write_reviews(rows)
+                except OSError as e:
+                    sys.stderr.write(f"FixMyCover reviews: admin "
+                                     f"write failed: {e}\n")
+            self._send(200, reviews_admin_page(key_given))
+            return
 
         name = fields.get("name", "")[:120]
         email = fields.get("email", "")[:200]
@@ -616,6 +968,7 @@ def main():
         "0.0.0.0" if os.environ.get("PORT") else "127.0.0.1")
     port = args.port or int(os.environ.get("PORT", "8766"))
     CLAIMS_DIR.mkdir(parents=True, exist_ok=True)
+    REVIEWS_DIR.mkdir(parents=True, exist_ok=True)
     srv = ThreadingHTTPServer((host, port), Handler)
     print(f"FixMyCover on http://{host}:{port}  "
           f"(free checks left: {free_checks_left()}, "
