@@ -454,12 +454,30 @@ thestandardgloryshop@gmail.com</a></p>
 
 def works_bridge_card() -> str:
     return """
-<div class="card">
+<style>
+.works-bridge{background:#000;border:4px solid #d4af37;border-radius:14px;
+padding:26px 22px;margin:28px 0;text-align:center;
+box-shadow:0 0 0 4px #000,0 0 22px rgba(212,175,55,.55);
+animation:wbPulse 1.6s ease-in-out infinite}
+@keyframes wbPulse{0%,100%{box-shadow:0 0 0 4px #000,0 0 14px rgba(212,175,55,.45)}
+50%{box-shadow:0 0 0 4px #000,0 0 34px rgba(212,175,55,.95)}}
+.works-bridge .wb-arrows{color:#f0d16e;font-size:30px;line-height:1;
+letter-spacing:14px;animation:wbBounce 1s ease-in-out infinite}
+@keyframes wbBounce{0%,100%{transform:translateY(0)}50%{transform:translateY(7px)}}
+.works-bridge h2{color:#f0d16e;margin:10px 0 8px;font-size:30px}
+.works-bridge p{color:#f5f5f5;font-size:17px}
+.works-bridge .wb-btn{display:inline-block;background:#d4af37;color:#000;
+font-weight:bold;font-size:21px;padding:14px 26px;border-radius:10px;
+text-decoration:none;margin-top:8px}
+.works-bridge .wb-btn:hover{background:#f0d16e}
+</style>
+<div class="works-bridge">
+<div class="wb-arrows">&#9660;&#9660;&#9660;</div>
 <h2>Publishing a new book?</h2>
 <p><b>The Works by AOBE Publishing</b> — everything done for you,
 $499 flat, 100% of royalties to you. Cover, interior, ebook, ISBNs,
 and print-on-demand setup everywhere books are sold.</p>
-<p><a class="btn" href="/the-works">See The Works</a></p>
+<p><a class="wb-btn" href="/the-works">&#9654;&#9654; SEE THE WORKS &#9664;&#9664;</a></p>
 </div>
 """
 
