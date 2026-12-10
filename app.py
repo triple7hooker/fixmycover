@@ -17,6 +17,10 @@ The site does three things:
   * When the Stripe payment link is configured (env var
     FIXMYCOVER_STRIPE_LINK), the price card on the home page shows the
     real checkout button. Until then it points at the free check.
+  * The Works page (/the-works) sells AOBE Publishing's $499 complete
+    publishing package — a separate service with its own black-and-gold
+    page, linked from one card on the home page. Its pay button uses
+    the WORKS_STRIPE_LINK constant below.
 
 Claims are the business's lifeblood, so each claim is recorded two
 ways, mirroring the FixMyMerch site:
@@ -60,6 +64,7 @@ from urllib.parse import parse_qs, urlparse
 # ---------------------------------------------------------------- config
 BASE_DIR = Path(__file__).resolve().parent
 LOGO_FILE = BASE_DIR / "assets" / "logo.png"
+AOBE_EMBLEM_FILE = BASE_DIR / "assets" / "aobe-emblem.png"
 CLAIMS_DIR = BASE_DIR / "claims"
 CLAIMS_FILE = CLAIMS_DIR / "claims.jsonl"
 REVIEWS_DIR = BASE_DIR / "reviews"
@@ -70,6 +75,11 @@ REVIEWS_FILE = REVIEWS_DIR / "reviews.jsonl"
 # uses. Set FIXMYCOVER_STRIPE_LINK in the host's environment (or paste
 # the link here) once the product exists; see GO-LIVE.md.
 STRIPE_LINK = os.environ.get("FIXMYCOVER_STRIPE_LINK", "").strip()
+
+# The Stripe payment link for The Works by AOBE Publishing ($499
+# one-time publishing package, sold on /the-works). Swap the
+# placeholder for the real link when it exists — one line.
+WORKS_STRIPE_LINK = "https://buy.stripe.com/bJe9AT3vM2d450CdJA0gw06"
 
 PRICE_TEXT = "$17.99"
 FREE_CHECK_LIMIT = 10          # the first 10 authors get a free check
@@ -172,6 +182,53 @@ Time saved is money made.</div></footer>
 def _page(title: str, body: str) -> bytes:
     return (PAGE_HEAD.format(title=title, css=CSS) + body
             + PAGE_FOOT).encode("utf-8")
+
+
+# The Works page (/the-works) is a separate service — AOBE Publishing —
+# so it gets its own black-and-gold dress instead of the FixMyCover
+# header: black band, the AOBE emblem, gold accents. The base CSS is
+# reused; WORKS_CSS only overrides what makes the page distinct.
+WORKS_CSS = """
+.works-head{background:#000;border-bottom:4px solid #c9a227;
+padding:30px 20px 24px;text-align:center}
+.works-emblem{max-width:420px;width:100%;height:auto}
+.works-name{color:#e8c766;font-size:15px;font-weight:800;
+letter-spacing:4px;margin-top:10px}
+.works-of{color:#cfc4a5;font-size:14px;margin-top:6px}
+.works-of a{color:#e8c766}
+.works .checks li:before{color:#8a6d1a}
+.works .price{color:#8a6d1a}
+.goldcard{border:2px solid #c9a227}
+.steps{margin:10px 0 0;padding-left:24px}
+.steps li{margin:0 0 12px;line-height:1.55}
+.works a.btn.buy{background:#14100a;border:2px solid #c9a227;
+color:#e8c766}
+.works a.btn.buy:hover{background:#c9a227;color:#000}
+"""
+
+
+def _works_page(title: str, body: str) -> bytes:
+    head = """<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{title}</title>
+<link rel="icon" type="image/png" href="/logo.png">
+<style>{css}{works_css}</style></head><body class="works">
+<header class="works-head"><div class="wrap">
+<img class="works-emblem" src="/aobe-emblem.png" alt="AOBE Publishing">
+<div class="works-name">AOBE PUBLISHING</div>
+<div class="works-of">A publishing service of
+<a href="/">FixMyCover</a> &middot;
+<a href="/">Back to the home page</a></div>
+</div></header><main><div class="wrap">
+""".format(title=title, css=CSS, works_css=WORKS_CSS)
+    foot = """</div></main>
+<footer><div class="wrap">AOBE Publishing &middot; A publishing
+service of FixMyCover &middot; fixmycover.com<br>
+Questions? Email <a href="mailto:thestandardgloryshop@gmail.com">
+thestandardgloryshop@gmail.com</a></div></footer>
+</body></html>"""
+    return (head + body + foot).encode("utf-8")
 
 
 def free_checks_left() -> int:
@@ -290,6 +347,123 @@ and you hear from a person — not a portal.</p>
 """
 
 
+def works_page() -> bytes:
+    body = f"""
+<div class="card goldcard">
+<h1>The Works — Complete Publishing Package</h1>
+<p style="font-size:21px;font-weight:700">You write the book. We do
+everything else.</p>
+<p>Your book on sale everywhere books are sold. You collect the
+royalties. <b>$499, once. No tiers. No upsells. No fine print.</b></p>
+</div>
+
+<div class="card">
+<h2>What's included</h2>
+<ul class="checks">
+<li><b>Cover formatting</b> — your cover built or fixed to exact
+print spec</li>
+<li><b>Interior formatting</b> — your manuscript set as a clean,
+print-ready book</li>
+<li><b>Ebook edition</b> — formatted and included</li>
+<li><b>ISBNs included</b> — for your paperback, hardcover, and
+ebook</li>
+<li><b>Print-on-demand setup everywhere</b> — Amazon, Barnes &amp;
+Noble, Walmart, and bookstores and libraries through the Ingram
+network</li>
+<li><b>Your proof copies to approve before anything goes live</b> —
+nothing publishes without your yes</li>
+</ul>
+</div>
+
+<div class="card">
+<h2>The plain promises</h2>
+<p><b>100% of your royalties go to you.</b> Ingram pays the publisher
+monthly; we pass every cent your book earned straight to you with a
+statement showing every sale. We keep $0 of your royalties. Our money
+is the $499 — once.</p>
+<p><b>Author copies at print price + shipping.</b> We add nothing. A
+typical book costs about $4.37 a copy to print, and your copies reach
+you in about a week — not the 3+ weeks Amazon makes authors wait.</p>
+<p><b>The ISBNs are ours, and here is what that means:</b> the ISBNs
+come from AOBE Publishing's own block, so AOBE Publishing is listed
+as the publisher of record on your book — the same arrangement as any
+traditional publisher. Your book, your words, and your copyright stay
+100% yours.</p>
+<p><b>We cannot promise sales.</b> No honest publisher can. We put
+your book everywhere it can be sold, done right. Selling is real work
+that no package can guarantee.</p>
+<p><b>If your files cannot be made print-ready</b> — for example,
+cover art too blurry to print — we tell you before we start, and we
+do not keep money for work we did not do.</p>
+</div>
+
+<div class="card">
+<h2>How royalties work</h2>
+<p>Say your paperback sells for $12.99. The store keeps its wholesale
+share and the printer takes the print cost. What is left is your
+royalty: about $3.18 a copy at a 40% store discount, about $1.24 at
+55%. The discount is a dial we set WITH you before anything goes live
+— lower discount means more per copy; the standard 55% is what gets
+bookstores willing to stock it. We show you this math up front, in
+writing.</p>
+</div>
+
+<div class="card">
+<h2>What happens after you pay</h2>
+<ol class="steps">
+<li><b>You pay $499</b> — once. There are no other charges from us.
+Ever.</li>
+<li><b>Within one business day, we email you</b> at the address you
+use at checkout: exactly where to send your manuscript and cover
+files, and the short list of what we need from you (your title, the
+author name as it should appear, and how you want your royalties paid
+to you).</li>
+<li><b>We do the work:</b> cover, interior, and ebook formatting,
+your ISBNs assigned, and your book set up on the Ingram network.</li>
+<li><b>You approve the proof files.</b> Nothing goes live without
+your yes.</li>
+<li><b>Your book goes on sale everywhere.</b> Order your own copies
+any time at print price + shipping.</li>
+<li><b>Every month your book earns,</b> you get your royalty
+statement and 100% of what it earned.</li>
+</ol>
+</div>
+
+<div class="card goldcard">
+<h2>Start The Works</h2>
+<p class="price">$499. One time. Not monthly.</p>
+<p><a class="btn buy" href="{html.escape(WORKS_STRIPE_LINK)}"
+target="_blank" rel="noopener">Start The Works — $499</a></p>
+<p class="muted small">Secure checkout by Stripe. Everything above —
+what's included, the plain promises, and exactly what happens after
+you pay — is the whole deal, in writing, before you pay a cent.</p>
+</div>
+
+<div class="card">
+<h2>Not ready to publish?</h2>
+<p>If your book is already out and the cover is the problem,
+<a href="/">FixMyCover fixes it for $17.99</a>.</p>
+<p>Questions? Email
+<a href="mailto:thestandardgloryshop@gmail.com">
+thestandardgloryshop@gmail.com</a></p>
+</div>
+"""
+    return _works_page("The Works — Complete Publishing Package "
+                       "by AOBE Publishing", body)
+
+
+def works_bridge_card() -> str:
+    return """
+<div class="card">
+<h2>Publishing a new book?</h2>
+<p><b>The Works by AOBE Publishing</b> — everything done for you,
+$499 flat, 100% of royalties to you. Cover, interior, ebook, ISBNs,
+and print-on-demand setup everywhere books are sold.</p>
+<p><a class="btn" href="/the-works">See The Works</a></p>
+</div>
+"""
+
+
 def landing_page() -> bytes:
     left = free_checks_left()
     if left > 0:
@@ -386,7 +560,8 @@ hardcover.</p>
 on sale.</b> Nothing comes down, nothing pauses — the fix happens
 first, and your book only changes when the new files are approved.</p>
 </div>
-""" + audio_card() + free_offer + results_card() + price_card()
+""" + audio_card() + free_offer + results_card() + price_card() \
+        + works_bridge_card()
     return _page("KDP Cover & Interior Fixing for Self-Publishers", body)
 
 
@@ -814,6 +989,9 @@ class Handler(BaseHTTPRequestHandler):
         if path in ("/", "/index.html"):
             self._send(200, landing_page())
             return
+        if path in ("/the-works", "/the-works/"):
+            self._send(200, works_page())
+            return
         if path in ("/check", "/check/"):
             self._send(200, check_page())
             return
@@ -830,6 +1008,10 @@ class Handler(BaseHTTPRequestHandler):
                 return
         if path in ("/logo.png", "/favicon.ico") and LOGO_FILE.exists():
             self._send(200, LOGO_FILE.read_bytes(), "image/png",
+                       {"Cache-Control": "public, max-age=86400"})
+            return
+        if path in ("/aobe-emblem.png",) and AOBE_EMBLEM_FILE.exists():
+            self._send(200, AOBE_EMBLEM_FILE.read_bytes(), "image/png",
                        {"Cache-Control": "public, max-age=86400"})
             return
         if path in ("/claims", "/claims/"):
