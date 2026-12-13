@@ -1007,6 +1007,12 @@ class Handler(BaseHTTPRequestHandler):
         if path in ("/", "/index.html"):
             self._send(200, landing_page())
             return
+        if path in ("/theworks", "/theworks/"):
+            # No-dash alias (Randy, Dec 12, 2026): the hillbilly ad says
+            # the address out loud, and nobody can hear a dash. Anyone
+            # who types it without the dash lands on the same page.
+            self._send(301, b"", extra={"Location": "/the-works"})
+            return
         if path in ("/the-works", "/the-works/"):
             self._send(200, works_page())
             return
