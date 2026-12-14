@@ -65,6 +65,8 @@ from urllib.parse import parse_qs, urlparse
 BASE_DIR = Path(__file__).resolve().parent
 LOGO_FILE = BASE_DIR / "assets" / "logo.png"
 AOBE_EMBLEM_FILE = BASE_DIR / "assets" / "aobe-emblem.png"
+MOONSHINER_IMG_FILE = BASE_DIR / "assets" / "moonshiner.webp"
+MOONSHINER_AUDIO_FILE = BASE_DIR / "assets" / "moonshiner-welcome.mp3"
 CLAIMS_DIR = BASE_DIR / "claims"
 CLAIMS_FILE = CLAIMS_DIR / "claims.jsonl"
 REVIEWS_DIR = BASE_DIR / "reviews"
@@ -348,9 +350,47 @@ and you hear from a person — not a portal.</p>
 
 
 def works_page() -> bytes:
+    audio_link = os.environ.get("FIXMYCOVER_AUDIO_STRIPE_LINK",
+                                "").strip()
+    if audio_link:
+        audio_buy = (
+            f'<p><a class="btn buy" href="{html.escape(audio_link)}" '
+            f'target="_blank" rel="noopener">Add the audiobook — '
+            f'$299</a></p>'
+            '<p class="muted small">Secure checkout by Stripe. After '
+            'you pay, we email you the next step — picking your voice '
+            'from real samples and sending us your finished book '
+            'file.</p>')
+    else:
+        audio_buy = (
+            '<p><a class="btn buy" '
+            'href="mailto:thestandardgloryshop@gmail.com">Email us to '
+            'add the audiobook — $299</a></p>')
     body = f"""
+<div class="card" style="background:#fff6d8;border:2px solid #e8b93c">
+<div style="display:flex;flex-wrap:wrap;gap:18px;align-items:center">
+<img src="/moonshiner.webp" alt="The AOBE Publishing moonshiner"
+style="width:230px;max-width:60vw;border-radius:14px">
+<div style="flex:1;min-width:240px">
+<div style="background:#ffffff;border:2px solid #d9c27a;
+border-radius:14px;padding:12px 14px;font-size:19px">
+&ldquo;Well, hey there, neighbor! Thanks for stoppin' by AOBE
+Publishing. You wrote the book — now let's get it published proper.
+Print, ebook, or audio, we do it all right here. Come on in, let us
+help!&rdquo;
+</div>
+<p style="margin:10px 0 4px"><b>Hear him say it:</b></p>
+<audio controls src="/moonshiner-welcome.mp3"
+style="width:100%;max-width:340px"></audio>
+</div>
+</div>
+<h1 style="margin-top:14px">AOBE Publishing</h1>
+<p style="font-size:21px;font-weight:700">Your book, published
+right — print, ebook, and audiobook, all under one roof.</p>
+</div>
+
 <div class="card goldcard">
-<h1>The Works — Complete Publishing Package</h1>
+<h2>The Works — Complete Publishing Package</h2>
 <p style="font-size:21px;font-weight:700">You write the book. We do
 everything else.</p>
 <p>Your book on sale everywhere books are sold. You collect the
@@ -365,8 +405,8 @@ print spec</li>
 <li><b>Interior formatting</b> — your manuscript set as a clean,
 print-ready book</li>
 <li><b>Ebook edition</b> — formatted and included</li>
-<li><b>The barcode on the back of the book</b> — for your paperback, hardcover, and
-ebook</li>
+<li><b>The barcode on the back of the book</b> — included for your
+paperback, hardcover, and ebook</li>
 <li><b>Print-on-demand setup everywhere</b> — Amazon, Barnes &amp;
 Noble, Walmart, and bookstores and libraries through the Ingram
 network</li>
@@ -384,7 +424,9 @@ is the $499 — once.</p>
 <p><b>Author copies at print price + shipping.</b> We add nothing. A
 typical book costs about $4.37 a copy to print, and your copies reach
 you in about a week — not the 3+ weeks Amazon makes authors wait.</p>
-<p><b>The barcodes are ours, and here is what that means:</b> the barcodes come from AOBE Publishing's own set, so AOBE Publishing is listed
+<p><b>The barcodes are ours, and here is what that means:</b> the
+barcodes come from AOBE Publishing's own set, so AOBE Publishing is
+listed
 as the publisher of record on your book — the same arrangement as any
 traditional publisher. Your book, your words, and your copyright stay
 100% yours.</p>
@@ -439,16 +481,68 @@ you pay — is the whole deal, in writing, before you pay a cent.</p>
 </div>
 
 <div class="card">
-<h2>Not ready to publish?</h2>
-<p>If your book is already out and the cover is the problem,
-<a href="/">FixMyCover fixes it for $17.99</a>.</p>
-<p>Questions? Email
+<h2>Your book in Spanish — $499 flat</h2>
+<p>Have a book in English? We put it into Spanish and publish the
+Spanish edition the same way as the English one:</p>
+<ul class="checks">
+<li><b>We do the translation here</b> — in-house, by our own
+team</li>
+<li><b>Its own barcode</b> from AOBE Publishing's set, in print and
+ebook</li>
+<li><b>Orderable everywhere</b> the English edition is</li>
+<li><b>You approve the Spanish text</b> before anything is printed
+or posted — nothing goes out without your yes</li>
+<li><b>The same royalty deal</b> — 100% of what is yours stays
+yours</li>
+</ul>
+<p>It is a second full publishing job at the same flat price. No
+bundle math, no fine print.</p>
+<p><a class="btn buy"
+href="mailto:thestandardgloryshop@gmail.com">Email us to start your
+Spanish book — $499</a></p>
+<p class="muted small">We reply within one business day with exactly
+what happens next and your checkout link — before you pay a
+cent.</p>
+</div>
+
+<div class="card">
+<h2>Add an audiobook — $299 flat</h2>
+<p>For your English book or your Spanish book — the add-on price is
+the same $299 for either one.</p>
+<p>We make the finished audio files. You pick the voice from real
+samples. We narrate every chapter, listen through the whole book to
+catch mistakes, fix what we hear, and build the opening credits,
+closing credits, and the free listening sample every store
+requires.</p>
+<p>You can sell the finished files almost everywhere audiobooks are
+sold. One honest exception: <b>Audible</b> only takes audio made
+inside Amazon's own system, so Audible is the one store these files
+cannot go to.</p>
+{audio_buy}
+</div>
+
+<div class="card">
+<h2>Got a book that's audio only?</h2>
+<p>If your book exists as audio and was never printed, we can turn
+it into a print book. The typing-out of your audio is <b>included in
+The Works price</b> — no extra charge. You read and approve the
+written words before anything is printed. Nothing prints without
+your yes.</p>
+</div>
+
+<div class="card">
+<h2>Questions?</h2>
+<p>Email
 <a href="mailto:thestandardgloryshop@gmail.com">
-thestandardgloryshop@gmail.com</a></p>
+thestandardgloryshop@gmail.com</a> — a person answers, not a
+portal.</p>
+<p>Just need a cover fixed? That is our sister service:
+<a href="https://fixmycover.com/">FixMyCover</a> — $17.99 a
+book.</p>
 </div>
 """
-    return _works_page("The Works — Complete Publishing Package "
-                       "by AOBE Publishing", body)
+    return _works_page("AOBE Publishing — Print, Ebook, and "
+                       "Audiobook Publishing", body)
 
 
 def works_bridge_card() -> str:
@@ -1003,6 +1097,31 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         parsed = urlparse(self.path)
         path = parsed.path
+        # Forgiving paths (Dec 14, 2026): a link typed or pasted into a
+        # Facebook comment picks up capitals (autocapitalize) or a
+        # trailing period from the sentence around it, and the exact
+        # routes below sent those visitors to the "Not found" page --
+        # Randy hit it from his own hillbilly ad comment. Lowercase the
+        # path and drop trailing periods so those links still land.
+        # The query string is untouched, so /claims and /reviews-admin
+        # keys stay case-sensitive.
+        path = path.lower().rstrip(".")
+        host = (self.headers.get("Host") or "").split(":")[0].lower()
+        if host in ("aobepublishing.com", "www.aobepublishing.com"):
+            # AOBE Publishing's own front door (domain registered
+            # Dec 14, 2026): the publishing page IS this site's home.
+            if path in ("/", "/index.html", "/the-works", "/the-works/",
+                        "/theworks", "/theworks/"):
+                self._send(200, works_page())
+                return
+        if host in ("fixmycover.com", "www.fixmycover.com") and path in (
+                "/the-works", "/the-works/", "/theworks", "/theworks/"):
+            # The Works lives at aobepublishing.com now (Randy, Dec 14,
+            # 2026). Old links -- the hillbilly ad, group posts -- land
+            # there instead of on a page inside the cover site.
+            self._send(301, b"", extra={
+                "Location": "https://aobepublishing.com/"})
+            return
         if path in ("/", "/index.html"):
             self._send(200, landing_page())
             return
@@ -1035,6 +1154,14 @@ class Handler(BaseHTTPRequestHandler):
             return
         if path in ("/aobe-emblem.png",) and AOBE_EMBLEM_FILE.exists():
             self._send(200, AOBE_EMBLEM_FILE.read_bytes(), "image/png",
+                       {"Cache-Control": "public, max-age=86400"})
+            return
+        if path in ("/moonshiner.webp",) and MOONSHINER_IMG_FILE.exists():
+            self._send(200, MOONSHINER_IMG_FILE.read_bytes(), "image/webp",
+                       {"Cache-Control": "public, max-age=86400"})
+            return
+        if path in ("/moonshiner-welcome.mp3",) and MOONSHINER_AUDIO_FILE.exists():
+            self._send(200, MOONSHINER_AUDIO_FILE.read_bytes(), "audio/mpeg",
                        {"Cache-Control": "public, max-age=86400"})
             return
         if path in ("/claims", "/claims/"):
