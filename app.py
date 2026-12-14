@@ -365,7 +365,7 @@ print spec</li>
 <li><b>Interior formatting</b> — your manuscript set as a clean,
 print-ready book</li>
 <li><b>Ebook edition</b> — formatted and included</li>
-<li><b>ISBNs included</b> — for your paperback, hardcover, and
+<li><b>The barcode on the back of the book</b> — for your paperback, hardcover, and
 ebook</li>
 <li><b>Print-on-demand setup everywhere</b> — Amazon, Barnes &amp;
 Noble, Walmart, and bookstores and libraries through the Ingram
@@ -384,8 +384,7 @@ is the $499 — once.</p>
 <p><b>Author copies at print price + shipping.</b> We add nothing. A
 typical book costs about $4.37 a copy to print, and your copies reach
 you in about a week — not the 3+ weeks Amazon makes authors wait.</p>
-<p><b>The ISBNs are ours, and here is what that means:</b> the ISBNs
-come from AOBE Publishing's own block, so AOBE Publishing is listed
+<p><b>The barcodes are ours, and here is what that means:</b> the barcodes come from AOBE Publishing's own set, so AOBE Publishing is listed
 as the publisher of record on your book — the same arrangement as any
 traditional publisher. Your book, your words, and your copyright stay
 100% yours.</p>
@@ -419,7 +418,7 @@ files, and the short list of what we need from you (your title, the
 author name as it should appear, and how you want your royalties paid
 to you).</li>
 <li><b>We do the work:</b> cover, interior, and ebook formatting,
-your ISBNs assigned, and your book set up on the Ingram network.</li>
+your barcode assigned, and your book set up on the Ingram network.</li>
 <li><b>You approve the proof files.</b> Nothing goes live without
 your yes.</li>
 <li><b>Your book goes on sale everywhere.</b> Order your own copies
