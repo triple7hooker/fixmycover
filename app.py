@@ -409,6 +409,13 @@ style="width:min(560px,94%);height:auto;border-radius:14px">
 <p style="margin:0"><a href="https://the-standard-athletics.printify.me" target="_blank" rel="noopener" style="background:#ffc933;color:#16283f;font-weight:900;font-size:19px;padding:12px 30px;border-radius:10px;text-decoration:none;display:inline-block;letter-spacing:.03em">SHOP THE STORE</a></p>
 </div>
 
+<div style="background:#16283f;border:3px solid #ffc933;border-radius:16px;padding:20px 16px;text-align:center;margin:10px 0 14px">
+<p style="color:#ffc933;font-weight:900;letter-spacing:.22em;font-size:13px;margin:0 0 4px">FREE FOR AUTHORS</p>
+<p style="color:#ffffff;font-weight:900;font-size:34px;margin:0 0 14px;letter-spacing:.02em">CALLING ALL AUTHORS.</p>
+<p style="color:#ffffff;font-size:16px;margin:0 0 14px">Our free Facebook group for writers — authors helping authors. Ask questions, share your wins, and see what's working for other authors. No spam, no scams, and no competing publishers fishing in the room.</p>
+<p style="margin:0"><a href="https://www.facebook.com/groups/1734410638246826" target="_blank" rel="noopener" style="background:#ffc933;color:#16283f;font-weight:900;font-size:19px;padding:12px 30px;border-radius:10px;text-decoration:none;display:inline-block;letter-spacing:.03em">JOIN THE GROUP</a></p>
+</div>
+
 <div class="card goldcard">
 <h2>The Works — Complete Publishing Package</h2>
 <p style="font-size:21px;font-weight:700">You write the book. We do
