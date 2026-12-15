@@ -66,6 +66,7 @@ BASE_DIR = Path(__file__).resolve().parent
 LOGO_FILE = BASE_DIR / "assets" / "logo.png"
 AOBE_EMBLEM_FILE = BASE_DIR / "assets" / "aobe-emblem.png"
 BADGE_IMG_FILE = BASE_DIR / "assets" / "published-badge.webp"
+HOODIE_IMG_FILE = BASE_DIR / "assets" / "badge-hoodie.webp"
 MOONSHINER_IMG_FILE = BASE_DIR / "assets" / "moonshiner.webp"
 MOONSHINER_AUDIO_FILE = BASE_DIR / "assets" / "moonshiner-welcome.mp3"
 CLAIMS_DIR = BASE_DIR / "claims"
@@ -395,7 +396,10 @@ right — print, ebook, and audiobook, all under one roof.</p>
 AOBE Publishing"
 style="width:min(560px,94%);height:auto;border-radius:14px">
 </div>
-<p style="text-align:center;margin:2px 0 10px"><a href="https://the-standard-athletics.printify.me" target="_blank" rel="noopener" style="font-weight:800;font-size:17px">Wear it — this badge on hoodies &amp; tees, in our store</a></p>
+<div style="text-align:center;margin:4px 0 12px">
+<a href="https://the-standard-athletics.printify.me/product/36158538" target="_blank" rel="noopener"><img src="/badge-hoodie.webp" alt="Get That Book Published badge on a light blue hoodie" style="width:min(420px,88%);height:auto;border-radius:14px"></a>
+<p style="margin:6px 0 0"><a href="https://the-standard-athletics.printify.me/product/36158538" target="_blank" rel="noopener" style="font-weight:800;font-size:17px">Wear it — the badge on a hoodie, in our store</a></p>
+</div>
 
 <div class="card goldcard">
 <h2>The Works — Complete Publishing Package</h2>
@@ -1166,6 +1170,10 @@ class Handler(BaseHTTPRequestHandler):
             return
         if path in ("/published-badge.webp",) and BADGE_IMG_FILE.exists():
             self._send(200, BADGE_IMG_FILE.read_bytes(), "image/webp",
+                       {"Cache-Control": "public, max-age=86400"})
+            return
+        if path in ("/badge-hoodie.webp",) and HOODIE_IMG_FILE.exists():
+            self._send(200, HOODIE_IMG_FILE.read_bytes(), "image/webp",
                        {"Cache-Control": "public, max-age=86400"})
             return
         if path in ("/moonshiner.webp",) and MOONSHINER_IMG_FILE.exists():
