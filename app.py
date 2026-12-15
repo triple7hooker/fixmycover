@@ -395,6 +395,7 @@ right — print, ebook, and audiobook, all under one roof.</p>
 AOBE Publishing"
 style="width:min(560px,94%);height:auto;border-radius:14px">
 </div>
+<p style="text-align:center;margin:2px 0 10px"><a href="https://the-standard-athletics.printify.me" target="_blank" rel="noopener" style="font-weight:800;font-size:17px">Wear it — this badge on hoodies &amp; tees, in our store</a></p>
 
 <div class="card goldcard">
 <h2>The Works — Complete Publishing Package</h2>
