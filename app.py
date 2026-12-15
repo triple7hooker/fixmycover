@@ -422,6 +422,8 @@ style="width:min(560px,94%);height:auto;border-radius:14px">
 everything else.</p>
 <p>Your book on sale everywhere books are sold. You collect the
 royalties. <b>$499, once. No tiers. No upsells. No fine print.</b></p>
+<p>Short on cash? At checkout you can split the $499 into smaller
+payments over time with Affirm or Klarna.</p>
 </div>
 
 <div class="card">
@@ -502,6 +504,9 @@ statement and 100% of what it earned.</li>
 <p class="price">$499. One time. Not monthly.</p>
 <p><a class="btn buy" href="{html.escape(WORKS_STRIPE_LINK)}"
 target="_blank" rel="noopener">Start The Works — $499</a></p>
+<p><b>Can't pay $499 all at once? You don't have to.</b> At
+checkout, Affirm and Klarna let you split it into smaller payments
+over time — and we get started on your book right away.</p>
 <p class="muted small">Secure checkout by Stripe. Everything above —
 what's included, the plain promises, and exactly what happens after
 you pay — is the whole deal, in writing, before you pay a cent.</p>
