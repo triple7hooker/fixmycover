@@ -67,6 +67,9 @@ LOGO_FILE = BASE_DIR / "assets" / "logo.png"
 AOBE_EMBLEM_FILE = BASE_DIR / "assets" / "aobe-emblem.png"
 BADGE_IMG_FILE = BASE_DIR / "assets" / "published-badge.webp"
 HOODIE_IMG_FILE = BASE_DIR / "assets" / "badge-hoodie.webp"
+STORE_AD_HOODIE_FILE = BASE_DIR / "assets" / "store-ad-hoodie.jpg"
+STORE_AD_BADGE_FILE = BASE_DIR / "assets" / "store-ad-badge.jpg"
+STORE_AD_MUG_FILE = BASE_DIR / "assets" / "store-ad-mug.jpg"
 MOONSHINER_IMG_FILE = BASE_DIR / "assets" / "moonshiner.webp"
 MOONSHINER_AUDIO_FILE = BASE_DIR / "assets" / "moonshiner-welcome.mp3"
 CLAIMS_DIR = BASE_DIR / "claims"
@@ -396,9 +399,16 @@ right — print, ebook, and audiobook, all under one roof.</p>
 AOBE Publishing"
 style="width:min(560px,94%);height:auto;border-radius:14px">
 </div>
-<div style="text-align:center;margin:4px 0 12px">
-<a href="https://the-standard-athletics.printify.me/product/36158538" target="_blank" rel="noopener"><img src="/badge-hoodie.webp" alt="Get That Book Published badge on a light blue hoodie" style="width:min(420px,88%);height:auto;border-radius:14px"></a>
-<p style="margin:6px 0 0"><a href="https://the-standard-athletics.printify.me/product/36158538" target="_blank" rel="noopener" style="font-weight:800;font-size:17px">Wear it — the badge on a hoodie, in our store</a></p>
+<div style="background:#16283f;border:3px solid #ffc933;border-radius:16px;padding:20px 16px;text-align:center;margin:10px 0 14px">
+<p style="color:#ffc933;font-weight:900;letter-spacing:.22em;font-size:13px;margin:0 0 4px">THE AOBE STORE</p>
+<p style="color:#ffffff;font-weight:900;font-size:34px;margin:0 0 14px;letter-spacing:.02em">GEAR UP.</p>
+<div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:14px">
+<a href="https://the-standard-athletics.printify.me/product/35984089" target="_blank" rel="noopener" style="flex:0 1 190px;width:31%;min-width:96px"><img src="/store-ad-hoodie.jpg" alt="AOBE Stats hoodie" style="width:100%;border-radius:10px;display:block"></a>
+<a href="https://the-standard-athletics.printify.me/product/36158538" target="_blank" rel="noopener" style="flex:0 1 190px;width:31%;min-width:96px"><img src="/store-ad-badge.jpg" alt="AOBE Publishing badge hoodie" style="width:100%;border-radius:10px;display:block"></a>
+<a href="https://the-standard-athletics.printify.me/product/33136715" target="_blank" rel="noopener" style="flex:0 1 190px;width:31%;min-width:96px"><img src="/store-ad-mug.jpg" alt="Fishing mug" style="width:100%;border-radius:10px;display:block"></a>
+</div>
+<p style="color:#ffffff;font-size:16px;margin:0 0 14px">Hoodies, tees, cups, hats and more — over 1,000 designs, printed when you order.</p>
+<p style="margin:0"><a href="https://the-standard-athletics.printify.me" target="_blank" rel="noopener" style="background:#ffc933;color:#16283f;font-weight:900;font-size:19px;padding:12px 30px;border-radius:10px;text-decoration:none;display:inline-block;letter-spacing:.03em">SHOP THE STORE</a></p>
 </div>
 
 <div class="card goldcard">
@@ -1174,6 +1184,18 @@ class Handler(BaseHTTPRequestHandler):
             return
         if path in ("/badge-hoodie.webp",) and HOODIE_IMG_FILE.exists():
             self._send(200, HOODIE_IMG_FILE.read_bytes(), "image/webp",
+                       {"Cache-Control": "public, max-age=86400"})
+            return
+        if path in ("/store-ad-hoodie.jpg",) and STORE_AD_HOODIE_FILE.exists():
+            self._send(200, STORE_AD_HOODIE_FILE.read_bytes(), "image/jpeg",
+                       {"Cache-Control": "public, max-age=86400"})
+            return
+        if path in ("/store-ad-badge.jpg",) and STORE_AD_BADGE_FILE.exists():
+            self._send(200, STORE_AD_BADGE_FILE.read_bytes(), "image/jpeg",
+                       {"Cache-Control": "public, max-age=86400"})
+            return
+        if path in ("/store-ad-mug.jpg",) and STORE_AD_MUG_FILE.exists():
+            self._send(200, STORE_AD_MUG_FILE.read_bytes(), "image/jpeg",
                        {"Cache-Control": "public, max-age=86400"})
             return
         if path in ("/moonshiner.webp",) and MOONSHINER_IMG_FILE.exists():
