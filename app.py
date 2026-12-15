@@ -65,6 +65,7 @@ from urllib.parse import parse_qs, urlparse
 BASE_DIR = Path(__file__).resolve().parent
 LOGO_FILE = BASE_DIR / "assets" / "logo.png"
 AOBE_EMBLEM_FILE = BASE_DIR / "assets" / "aobe-emblem.png"
+BADGE_IMG_FILE = BASE_DIR / "assets" / "published-badge.webp"
 MOONSHINER_IMG_FILE = BASE_DIR / "assets" / "moonshiner.webp"
 MOONSHINER_AUDIO_FILE = BASE_DIR / "assets" / "moonshiner-welcome.mp3"
 CLAIMS_DIR = BASE_DIR / "claims"
@@ -387,6 +388,12 @@ style="width:100%;max-width:340px"></audio>
 <h1 style="margin-top:14px">AOBE Publishing</h1>
 <p style="font-size:21px;font-weight:700">Your book, published
 right — print, ebook, and audiobook, all under one roof.</p>
+</div>
+
+<div style="text-align:center;margin:6px 0 2px">
+<img src="/published-badge.webp" alt="Get That Book Published —
+AOBE Publishing"
+style="width:min(560px,94%);height:auto;border-radius:14px">
 </div>
 
 <div class="card goldcard">
@@ -1154,6 +1161,10 @@ class Handler(BaseHTTPRequestHandler):
             return
         if path in ("/aobe-emblem.png",) and AOBE_EMBLEM_FILE.exists():
             self._send(200, AOBE_EMBLEM_FILE.read_bytes(), "image/png",
+                       {"Cache-Control": "public, max-age=86400"})
+            return
+        if path in ("/published-badge.webp",) and BADGE_IMG_FILE.exists():
+            self._send(200, BADGE_IMG_FILE.read_bytes(), "image/webp",
                        {"Cache-Control": "public, max-age=86400"})
             return
         if path in ("/moonshiner.webp",) and MOONSHINER_IMG_FILE.exists():
