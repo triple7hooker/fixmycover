@@ -71,7 +71,7 @@ HOODIE_IMG_FILE = BASE_DIR / "assets" / "badge-hoodie.webp"
 STORE_AD_HOODIE_FILE = BASE_DIR / "assets" / "store-ad-hoodie.jpg"
 STORE_AD_BADGE_FILE = BASE_DIR / "assets" / "store-ad-badge.jpg"
 STORE_AD_MUG_FILE = BASE_DIR / "assets" / "store-ad-mug.jpg"
-MOONSHINER_IMG_FILE = BASE_DIR / "assets" / "moonshiner.webp"
+MOONSHINER_IMG_FILE = BASE_DIR / "assets" / "moonshiner-bible.webp"
 MOONSHINER_AUDIO_FILE = BASE_DIR / "assets" / "moonshiner-welcome.mp3"
 CLAIMS_DIR = BASE_DIR / "claims"
 CLAIMS_FILE = CLAIMS_DIR / "claims.jsonl"
@@ -178,7 +178,7 @@ button.mini.danger:hover{background:var(--accent-dark)}
 PAGE_HEAD = """<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{title} — FixMyCover</title>
+<meta property="og:image" content="https://aobepublishing.com/moonshiner-bible.webp"> <meta name="twitter:card" content="summary_large_image"> <meta name="twitter:image" content="https://aobepublishing.com/moonshiner-bible.webp"> <title>{title} — FixMyCover</title>
 <link rel="icon" type="image/png" href="/logo.png">
 <style>{css}</style></head><body>
 <header><div class="wrap"><img class="logo-img" src="/logo.png"
@@ -236,7 +236,7 @@ def _works_page(title: str, body: str) -> bytes:
     head = """<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{title}</title>
+<meta property="og:image" content="https://aobepublishing.com/moonshiner-bible.webp"> <meta name="twitter:card" content="summary_large_image"> <meta name="twitter:image" content="https://aobepublishing.com/moonshiner-bible.webp"> <title>{title}</title>
 <link rel="icon" type="image/png" href="/logo.png">
 <style>{css}{works_css}</style></head><body class="works">
 <header class="works-head"><div class="wrap">
@@ -393,7 +393,7 @@ def works_page() -> bytes:
     body = f"""
 <div class="card" style="background:#fff6d8;border:2px solid #e8b93c">
 <div style="display:flex;flex-wrap:wrap;gap:18px;align-items:center">
-<img src="/moonshiner.webp" alt="The AOBE Publishing moonshiner"
+<img src="/moonshiner-bible.webp" alt="The AOBE Publishing moonshiner"
 style="width:230px;max-width:60vw;border-radius:14px">
 <div style="flex:1;min-width:240px">
 <div style="background:#ffffff;border:2px solid #d9c27a;
@@ -1231,7 +1231,7 @@ class Handler(BaseHTTPRequestHandler):
             self._send(200, STORE_AD_MUG_FILE.read_bytes(), "image/jpeg",
                        {"Cache-Control": "public, max-age=86400"})
             return
-        if path in ("/moonshiner.webp",) and MOONSHINER_IMG_FILE.exists():
+        if path in ("/moonshiner.webp", "/moonshiner-bible.webp") and MOONSHINER_IMG_FILE.exists():
             self._send(200, MOONSHINER_IMG_FILE.read_bytes(), "image/webp",
                        {"Cache-Control": "public, max-age=86400"})
             return
