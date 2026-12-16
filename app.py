@@ -65,6 +65,7 @@ from urllib.parse import parse_qs, urlparse
 BASE_DIR = Path(__file__).resolve().parent
 LOGO_FILE = BASE_DIR / "assets" / "logo.png"
 AOBE_EMBLEM_FILE = BASE_DIR / "assets" / "aobe-emblem.png"
+AOBE_INC_LOGO_FILE = BASE_DIR / "assets" / "aobe-inc-logo.png"
 BADGE_IMG_FILE = BASE_DIR / "assets" / "published-badge.webp"
 HOODIE_IMG_FILE = BASE_DIR / "assets" / "badge-hoodie.webp"
 STORE_AD_HOODIE_FILE = BASE_DIR / "assets" / "store-ad-hoodie.jpg"
@@ -142,6 +143,13 @@ button.go:hover{background:var(--accent-dark)}
 border-radius:10px;padding:14px 16px;margin-bottom:18px}
 footer{color:var(--muted);font-size:16px;line-height:1.6;padding:0 20px 30px;
 text-align:center}
+.sponsor{margin-top:18px}
+.sponsor-chip{display:inline-block;background:#14100a;
+border:2px solid #c9a227;border-radius:10px;padding:12px 22px 10px}
+.sponsor-chip img{display:block;max-width:170px;width:100%;height:auto;
+margin:0 auto}
+.sponsor-line{color:#e8c766;font-size:12px;font-weight:700;
+letter-spacing:2px;margin-top:7px;text-align:center}
 a.btn{display:inline-block;background:var(--brand);color:#fff;text-decoration:
 none;padding:11px 20px;border-radius:9px;font-weight:700}
 a.btn.buy{background:var(--accent);font-size:17px;padding:14px 30px}
@@ -179,10 +187,20 @@ alt="FixMyCover">
 </div></header><main><div class="wrap">
 """
 
+# Sponsor credit (owner direction, Dec 15, 2026): every page footer on
+# both sites this app serves carries the parent-company line with the
+# gold AOBE logo. The logo is gold on transparent, so it sits on a dark
+# chip — the same black-and-gold handling as the Works header — never
+# bare on the light footer, where it would look like a broken box.
+SPONSOR_CREDIT = """<div class="sponsor"><div class="sponsor-chip">
+<img src="/aobe-inc-logo.png" alt="AOBE Inc.">
+<div class="sponsor-line">Sponsored by AOBE Inc.</div></div></div>"""
+
 PAGE_FOOT = """</div></main>
 <footer><div class="wrap">FixMyCover &middot; fixmycover.com &middot;
 Skip the headache. Your cover, fixed right the first time.<br>
-Time saved is money made.</div></footer>
+Time saved is money made.
+""" + SPONSOR_CREDIT + """</div></footer>
 </body></html>"""
 
 
@@ -233,7 +251,8 @@ def _works_page(title: str, body: str) -> bytes:
 <footer><div class="wrap">AOBE Publishing &middot; A publishing
 service of FixMyCover &middot; fixmycover.com<br>
 Questions? Email <a href="mailto:thestandardgloryshop@gmail.com">
-thestandardgloryshop@gmail.com</a></div></footer>
+thestandardgloryshop@gmail.com</a>
+""" + SPONSOR_CREDIT + """</div></footer>
 </body></html>"""
     return (head + body + foot).encode("utf-8")
 
@@ -1186,6 +1205,10 @@ class Handler(BaseHTTPRequestHandler):
             return
         if path in ("/aobe-emblem.png",) and AOBE_EMBLEM_FILE.exists():
             self._send(200, AOBE_EMBLEM_FILE.read_bytes(), "image/png",
+                       {"Cache-Control": "public, max-age=86400"})
+            return
+        if path in ("/aobe-inc-logo.png",) and AOBE_INC_LOGO_FILE.exists():
+            self._send(200, AOBE_INC_LOGO_FILE.read_bytes(), "image/png",
                        {"Cache-Control": "public, max-age=86400"})
             return
         if path in ("/published-badge.webp",) and BADGE_IMG_FILE.exists():
