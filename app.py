@@ -1324,6 +1324,53 @@ def _billboard_set(message):
     _billboard_cache.update(value=message, at=time.time())
 
 
+# ------------------------------------------------------------ alert tone
+# The owner's tone switch (Randy, Dec 17, 2026; ported from AOBE
+# Stats the same day). ONE tone that we create, and in the same
+# /admin/billboard panel where the owner types the message and
+# clicks save, ONE more switch -- tone ON or tone OFF. No sound
+# choices, no other options. His three rulings:
+# * DEFAULT IS OFF. A fresh sign is silent on real alerts until
+#   the owner turns the tone on.
+# * THE TEST ALWAYS SOUNDS. The public self-test plays the tone
+#   even with the switch off (browser permitting), so the test
+#   proves the sound. Real alerts follow the switch.
+# * THE TONE SOUNDS LIKE AN ALERT -- harsh, buzzy, urgent -- but
+#   it is our own generated tone, never the restricted EAS
+#   broadcast signal.
+#
+# The tone is generated in the banner script below (Web Audio
+# oscillators -- no audio file): 660 Hz alternating with 880 Hz
+# every ~0.2s for about 2 seconds at takeover, then it stops --
+# never for the life of the alert. Each note is a sawtooth plus a
+# slightly detuned second sawtooth: that roughness is the buzz,
+# as close in character to the real alert buzz as our own notes
+# can get. The switch controls ONLY the sound: the emergency
+# takeover itself has no switch and is untouched. Covered by
+# claim 13 of the provisional filing.
+
+_BILLBOARD_TONE_KEY = "billboard_tone"
+_billboard_tone_cache = {"on": False, "at": 0.0}
+
+
+def _billboard_tone_on(force=False):
+    """The owner's tone switch. Default is OFF: the tone is on
+    only when the store holds an explicit "on" -- no settings row
+    means off. Reads ride the same short cache as the message so
+    page loads never wait on the store."""
+    now = time.time()
+    if not force and now - _billboard_tone_cache["at"] < _BILLBOARD_TTL:
+        return _billboard_tone_cache["on"]
+    on = _bb_setting_get(_BILLBOARD_TONE_KEY) == "on"
+    _billboard_tone_cache.update(on=on, at=now)
+    return on
+
+
+def _billboard_tone_set(on):
+    _bb_setting_set(_BILLBOARD_TONE_KEY, "on" if on else "off")
+    _billboard_tone_cache.update(on=bool(on), at=time.time())
+
+
 _ALERT_POLL_S = 60.0
 _ALERT_FIRST_POLL_S = 30.0
 _ALERT_RETRY_PAUSE_S = 2.0
@@ -1670,7 +1717,7 @@ def _alerts_poll(fetch=None):
 
 def _alerts_maybe_poll():
     """Poller step: start a background poll when one is due
-    (~every 5 minutes, first one ~30s after boot). Never blocks
+    (~every 60 seconds, first one ~30s after boot). Never blocks
     the caller."""
     global _alert_polling, _alert_last_gate
     now = time.time()
@@ -1817,6 +1864,26 @@ _BILLBOARD_SCRIPT = """<script>
 (function(){var b=document.querySelector('.billboard');if(!b)return;
 var i=b.querySelector('.bb-in');if(!i)return;
 var m=b.querySelector('.bb-mid');
+function bbToneShouldPlay(kind,toneOn){return kind==="test"||(!!toneOn&&(kind==="amber"||kind==="weather"));}
+var bbCtx=null,bbArmed=false;
+function bbArmTone(){try{var AC=window.AudioContext||window.webkitAudioContext;
+if(!AC)return;if(!bbCtx){bbCtx=new AC();}
+if(bbCtx.state==="suspended"){bbCtx.resume();}
+if(bbCtx.state==="running"){bbArmed=true;}}catch(e){}}
+if(window.addEventListener){["pointerdown","keydown","touchstart"].forEach(
+function(ev){window.addEventListener(ev,bbArmTone,{passive:true});});}
+function bbPlayTone(){if(!bbArmed||!bbCtx||bbCtx.state!=="running")return;
+try{var t0=bbCtx.currentTime+0.02;var step=0.2;
+for(var k=0;k<10;k++){var f=(k%2===0)?660:880;var s=t0+k*step;
+[1,1.012].forEach(function(mul,idx){var o=bbCtx.createOscillator();
+var g=bbCtx.createGain();o.type="sawtooth";o.frequency.value=f*mul;
+g.gain.setValueAtTime(0.0001,s);
+g.gain.exponentialRampToValueAtTime(idx===0?0.20:0.10,s+0.015);
+g.gain.exponentialRampToValueAtTime(0.0001,s+step-0.02);
+o.connect(g);g.connect(bbCtx.destination);
+o.start(s);o.stop(s+step);});}}catch(e){}}
+if(bbToneShouldPlay(b.getAttribute("data-bb-kind"),
+b.getAttribute("data-bb-tone")==="on")){bbPlayTone();}
 if(window.matchMedia&&
 matchMedia('(prefers-reduced-motion: reduce)').matches)return;
 var shift=0,dur=0,hold=12000,timer=null;
@@ -1877,9 +1944,44 @@ def billboard_html() -> str:
         inner += (f' <a class="bb-details" href="{html.escape(url, quote=True)}"'
                   ' target="_blank" rel="noopener">Details</a>')
     cls = "billboard" + (f" bb-{kind}" if kind else "")
-    return (f'<div class="{cls}">{logo}<span class="bb-mid">'
+    tone = "on" if _billboard_tone_on() else "off"
+    return (f'<div class="{cls}" data-bb-kind="{html.escape(kind, quote=True)}"'
+            f' data-bb-tone="{tone}">{logo}<span class="bb-mid">'
             f'<span class="bb-in">{inner}</span></span>{logo_end}</div>\n'
             + _BILLBOARD_SCRIPT)
+
+
+def billboard_json() -> bytes:
+    """Public, read-only status of the sign: the same state the
+    HTML billboard is showing right now, as JSON, so other AOBE
+    sites can carry the same sign. Built ONLY from
+    _billboard_current() -- the one source of truth the pages
+    render from -- so the JSON can never drift from the sign. The
+    text is exactly what the sign shows, badge wording included
+    (the "Details" link is page furniture, not sign text, and
+    stays out). CORS is open: this is public information, printed
+    on every page of the site."""
+    try:
+        text, kind, lead, _url = _billboard_current()
+    except Exception:
+        text, kind, lead = "", "", ""
+    full = f"{lead} {text}" if lead else text
+    with _alert_lock:
+        last_poll = _alert_state.get("last_poll") or 0.0
+    if not last_poll:
+        last_poll = _alert_last_poll_persisted()
+    updated = (datetime.fromtimestamp(last_poll, timezone.utc)
+               .isoformat(timespec="seconds") if last_poll else "")
+    return json.dumps({
+        "state": kind or "message",
+        "text": full,
+        # The owner's tone switch: embeds apply the same rule
+        # the banner script does -- the public test sounds the
+        # tone (browser permitting); a real alert sounds it only
+        # when "tone" is true; the owner's message never sounds
+        # it.
+        "tone": bool(_billboard_tone_on()),
+        "updated": updated}).encode("utf-8")
 
 
 def admin_billboard_page(key: str) -> bytes:
@@ -1929,6 +2031,28 @@ def admin_billboard_page(key: str) -> bytes:
     if eff_text and eff_kind:
         effective_html = (f'On the board right now: <b>{esc(eff_lead)}</b>'
                           f' \u2014 {esc(eff_text)}')
+    form_action = f'/admin/billboard?key={esc(key, quote=True)}'
+    if _billboard_tone_on(force=True):
+        tone_html = (
+            '<form method="post" action="' + form_action + '">'
+            '<p><b>Alert tone:</b> ON \u2014 when an alert takes the '
+            'billboard over, the sign sounds its alert tone (where '
+            'a visitor\u2019s browser allows sound). The monthly '
+            'test sounds the tone either way, so the sound itself '
+            'stays proven.</p>'
+            '<p><button class="mini" type="submit" name="action" '
+            'value="tone_off">Turn alert tone OFF</button></p>'
+            '</form>')
+    else:
+        tone_html = (
+            '<form method="post" action="' + form_action + '">'
+            '<p><b>Alert tone:</b> OFF \u2014 alerts take the '
+            'billboard over in silence. The monthly test sounds '
+            'the tone either way, so the sound itself stays '
+            'proven.</p>'
+            '<p><button class="mini" type="submit" name="action" '
+            'value="tone_on">Turn alert tone ON</button></p>'
+            '</form>')
     test_html = ""
     if state["test_active"]:
         test_html = ('<p><b>A test is running now</b> \u2014 it clears '
@@ -1948,6 +2072,7 @@ style="width:100%;font-size:17px;padding:10px;box-sizing:border-box">{esc(curren
 <p><button class="mini" type="submit" name="action" value="set">Set billboard</button>
 <button class="mini danger" type="submit" name="action" value="clear">Clear billboard</button></p>
 </form>
+{tone_html}
 <p class="muted">Changes go live right away and stay up through
 restarts and redeploys until you clear them.</p></div>
 <div class="card"><h2>Community alert layer \u2014 AMBER + weather</h2>
@@ -1956,7 +2081,7 @@ billboard over</b> \u2014 AMBER alerts first, then severe weather
 warnings \u2014 with the official headline word for word. When the
 alert ends, your message above comes back on its own. Weather comes
 from the National Weather Service; AMBER alerts come from FEMA
-IPAWS (the EAS feed). Both are checked about every 5 minutes.</p>
+IPAWS (the EAS feed). Both are checked about every minute.</p>
 {stale_html}
 <p>Last check: <b>{esc(state['last_poll_label'])}</b>
 (last full success: {esc(state['last_ok_label'])})<br>
@@ -2094,6 +2219,13 @@ class Handler(BaseHTTPRequestHandler):
                        "image/webp",
                        {"Cache-Control": "public, max-age=604800"})
             return
+        if path in ("/billboard.json", "/billboard.json/"):
+            # Public read-only sign status (same state the banner
+            # shows, tone switch included) for AOBE embeds.
+            self._send(200, billboard_json(),
+                       "application/json; charset=utf-8",
+                       {"Access-Control-Allow-Origin": "*"})
+            return
         if path in ("/admin/billboard", "/admin/billboard/"):
             # Owner-only billboard control, behind the admin key
             # (same key as Stats' /admin/billboard). Without the
@@ -2143,6 +2275,10 @@ class Handler(BaseHTTPRequestHandler):
             action = fields.get("action", "")
             if action == "clear":
                 _billboard_set("")
+            elif action == "tone_on":
+                _billboard_tone_set(True)
+            elif action == "tone_off":
+                _billboard_tone_set(False)
             elif action == "test_start":
                 _alert_test_start()
             elif action == "test_stop":
