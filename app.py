@@ -1228,7 +1228,7 @@ def notify_owner_of_claim(claim: dict):
 # * AMBER: FEMA IPAWS EAS Atom feed, SAME event code CAE +
 #   Colorado FIPS 08, then the linked CAP message validated
 #   (status Actual, CAE code, 008-prefixed SAME geocode).
-# Polling runs on its own daemon thread (~every 5 minutes, first
+# Polling runs on its own daemon thread (~every 60 seconds, first
 # poll ~30s after boot); page requests NEVER touch these feeds.
 # Fail-proofing mirrors Stats: one retry per fetch, legs isolated
 # (a failed leg keeps its last verified alert), a persisted
@@ -1324,7 +1324,7 @@ def _billboard_set(message):
     _billboard_cache.update(value=message, at=time.time())
 
 
-_ALERT_POLL_S = 300.0
+_ALERT_POLL_S = 60.0
 _ALERT_FIRST_POLL_S = 30.0
 _ALERT_RETRY_PAUSE_S = 2.0
 _ALERT_STALE_S = 900.0
