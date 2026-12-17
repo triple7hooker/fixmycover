@@ -216,6 +216,29 @@ border-bottom:4px solid #b00020}
 72%{opacity:1}84%{opacity:.1}96%,100%{opacity:1}}
 @media (prefers-reduced-motion:reduce){
 .billboard,.billboard .bb-in{animation:none;transition:none}}
+
+/* Narrow screens (Dec 17, 2026 fix): at phone widths the caps
+   and the headline type step down together, so a short owner
+   message fits the fenced middle whole and sits still. With
+   the desktop sizes the greeting overflowed the middle at
+   ~540px and ~380px, so its first letters were clipped at the
+   fence (reading as slid under the left cap) whenever it ran.
+   Down here the caps also stop flex-shrinking (flex:0 0 auto),
+   so the middle's width is exactly what the pacing script
+   measures. Long alert headlines still run, fenced as ever. */
+@media (max-width:640px){
+.billboard{font-size:19px}
+.billboard .bb-logo{flex:0 0 auto;width:clamp(48px,13vw,80px);
+min-width:44px}
+.billboard .bb-mid{padding:14px 8px}}
+@media (max-width:440px){
+.billboard{font-size:15.5px}
+.billboard .bb-logo{flex:0 0 auto;width:44px;min-width:40px}
+.billboard .bb-mid{padding:12px 7px}}
+/* Reduced motion: a message too wide for the middle wraps
+   inside the fence instead of clipping at it. */
+@media (prefers-reduced-motion:reduce){
+.billboard .bb-in{white-space:normal}}
 """
 
 PAGE_HEAD = """<!DOCTYPE html>
@@ -1796,20 +1819,34 @@ var i=b.querySelector('.bb-in');if(!i)return;
 var m=b.querySelector('.bb-mid');
 if(window.matchMedia&&
 matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+var shift=0,dur=0,hold=12000,timer=null;
+function measure(){
+b.classList.remove('bb-run');
+if(m)m.style.textAlign='center';
 var words=(i.textContent||'').trim().split(/\\s+/).filter(Boolean).length;
-var hold=10000+Math.round(words/2.5)*1000;
-var over=i.offsetWidth-((m?m.clientWidth:b.clientWidth)-20);
-var shift=0,dur=0;
+hold=10000+Math.round(words/2.5)*1000;
+var pad=20;
+if(m&&window.getComputedStyle){
+var cs=window.getComputedStyle(m);
+pad=(parseFloat(cs.paddingLeft)||0)+(parseFloat(cs.paddingRight)||0);}
+var over=i.offsetWidth-((m?m.clientWidth:b.clientWidth)-pad);
+shift=0;dur=0;
 if(over>0){shift=over+10;dur=Math.max(4000,Math.round(shift/35)*1000);
 (m||b).style.textAlign='left';
 b.style.setProperty('--bbshift',shift+'px');
-b.style.setProperty('--bbdur',(dur/1000)+'s');}
+b.style.setProperty('--bbdur',(dur/1000)+'s');}}
 function flash(){b.classList.remove('bb-run');void b.offsetWidth;
-b.classList.add('bb-flash');setTimeout(run,2900);}
+b.classList.add('bb-flash');timer=setTimeout(run,2900);}
 function run(){b.classList.remove('bb-flash');
 if(shift>0){void b.offsetWidth;b.classList.add('bb-run');}
-setTimeout(flash,dur+hold);}
-flash();})();
+timer=setTimeout(flash,dur+hold);}
+function restart(){if(timer)clearTimeout(timer);measure();flash();}
+restart();
+window.addEventListener('load',restart);
+var rsz=null;
+window.addEventListener('resize',function(){
+if(rsz)clearTimeout(rsz);rsz=setTimeout(restart,200);});
+})();
 </script>"""
 
 
