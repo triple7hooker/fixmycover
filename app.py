@@ -2211,9 +2211,9 @@ class Handler(BaseHTTPRequestHandler):
             self._send(200, MOONSHINER_IMG_FILE.read_bytes(), "image/webp",
                        {"Cache-Control": "public, max-age=86400"})
             return
-        if path in ("/aobe-publishing-logo.webp",) and PUBLISHING_LOGO_FILE.exists():
-        self._send(200, PUBLISHING_LOGO_FILE.read_bytes(), "image/webp",
-        {"Cache-Control": "public, max-age=86400"})
+            if path in ("/aobe-publishing-logo.webp",) and PUBLISHING_LOGO_FILE.exists():
+                       self._send(200, PUBLISHING_LOGO_FILE.read_bytes(), "image/webp",
+            {"Cache-Control": "public, max-age=86400"})
         return
         if path in ("/moonshiner-welcome.mp3",) and MOONSHINER_AUDIO_FILE.exists():
             self._send(200, MOONSHINER_AUDIO_FILE.read_bytes(), "audio/mpeg",
