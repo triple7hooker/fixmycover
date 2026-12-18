@@ -611,6 +611,19 @@ statement and 100% of what it earned.</li>
 </ol>
 </div>
 
+<div class="card">
+<h2>We don't leave you on your own</h2>
+<p>When your book is done, we don't wave goodbye.</p>
+<p>Your book goes on sale everywhere books are sold. We give you
+the links to every place your book is sold, so you can put them in
+your ads and your posts and send people straight to your book.</p>
+<p>And if you need help, you message us and ask. We'll give you
+information on where you can market your book and how to get it in
+front of readers.</p>
+<p><b>All of it is in The Works. If you're getting The Works, you
+get the works.</b></p>
+</div>
+
 <div class="card goldcard">
 <h2>Start The Works</h2>
 <p class="price">$499. One time. Not monthly.</p>
