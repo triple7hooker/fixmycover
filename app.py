@@ -250,7 +250,15 @@ PAGE_HEAD = """<!DOCTYPE html>
 <meta name="twitter:image" content="https://aobepublishing.com/aobe-publishing-logo.webp">
 <title>{title} — FixMyCover</title>
 <link rel="icon" type="image/png" href="/logo.png">
-<style>{css}</style></head><body>
+<style>{css}</style><!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-F1NNMTEV93"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-F1NNMTEV93');
+</script>
+</head><body>
 <header><div class="wrap"><img class="logo-img" src="/logo.png"
 alt="FixMyCover">
 <div class="tagline">Skip the headache. Your cover, fixed right the first time.</div>
@@ -312,7 +320,15 @@ def _works_page(title: str, body: str) -> bytes:
 <meta name="twitter:image" content="https://aobepublishing.com/aobe-publishing-logo.webp">
 <title>{title}</title>
 <link rel="icon" type="image/png" href="/logo.png">
-<style>{css}{works_css}</style></head><body class="works">
+<style>{css}{works_css}</style><!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-F1NNMTEV93"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-F1NNMTEV93');
+</script>
+</head><body class="works">
 <header class="works-head"><div class="wrap">
 <img class="works-emblem" src="/aobe-emblem.png" alt="AOBE Publishing">
 <div class="works-name">AOBE PUBLISHING</div>
