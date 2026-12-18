@@ -254,7 +254,7 @@ PAGE_HEAD = """<!DOCTYPE html>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-F1NNMTEV93"></script>
 <script>
   window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
+  function gtag(){{dataLayer.push(arguments);}}
   gtag('js', new Date());
   gtag('config', 'G-F1NNMTEV93');
 </script>
@@ -324,7 +324,7 @@ def _works_page(title: str, body: str) -> bytes:
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-F1NNMTEV93"></script>
 <script>
   window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
+  function gtag(){{dataLayer.push(arguments);}}
   gtag('js', new Date());
   gtag('config', 'G-F1NNMTEV93');
 </script>
