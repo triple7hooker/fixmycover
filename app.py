@@ -79,6 +79,7 @@ STORE_AD_MUG_FILE = BASE_DIR / "assets" / "store-ad-mug.jpg"
 MOONSHINER_IMG_FILE = BASE_DIR / "assets" / "moonshiner.webp"
 MOONSHINER_AUDIO_FILE = BASE_DIR / "assets" / "moonshiner-welcome.mp3"
 PUBLISHING_LOGO_FILE = BASE_DIR / "assets" / "aobe-publishing-logo.webp"
+WORKS_POSTER_FILE = BASE_DIR / "assets" / "the-works-hillbilly-poster.png"
 CLAIMS_DIR = BASE_DIR / "claims"
 CLAIMS_FILE = CLAIMS_DIR / "claims.jsonl"
 REVIEWS_DIR = BASE_DIR / "reviews"
@@ -504,6 +505,10 @@ style="width:100%;max-width:340px"></audio>
 <h1 style="margin-top:14px">AOBE Publishing</h1>
 <p style="font-size:21px;font-weight:700">Your book, published
 right — print, ebook, and audiobook, all under one roof.</p>
+</div>
+
+<div style="text-align:center;margin:10px 0 4px">
+<img src="/the-works-hillbilly-poster.png" alt="The Works — You wrote the book. Now get it published. $499 one time." style="width:100%;max-width:720px;height:auto;display:block;margin:0 auto;border-radius:12px">
 </div>
 
 <div style="text-align:center;margin:6px 0 2px">
@@ -2238,6 +2243,10 @@ class Handler(BaseHTTPRequestHandler):
             return
         if path in ("/moonshiner.webp", "/moonshiner-bible.webp") and MOONSHINER_IMG_FILE.exists():
             self._send(200, MOONSHINER_IMG_FILE.read_bytes(), "image/webp",
+                       {"Cache-Control": "public, max-age=86400"})
+            return
+        if path in ("/the-works-hillbilly-poster.png",) and WORKS_POSTER_FILE.exists():
+            self._send(200, WORKS_POSTER_FILE.read_bytes(), "image/jpeg",
                        {"Cache-Control": "public, max-age=86400"})
             return
         if path in ("/aobe-publishing-logo.webp",) and PUBLISHING_LOGO_FILE.exists():
