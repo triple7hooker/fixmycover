@@ -259,6 +259,7 @@ PAGE_HEAD = """<!DOCTYPE html>
   gtag('js', new Date());
   gtag('config', 'G-F1NNMTEV93');
 </script>
+<script>(function(){{try{{var i=new Image();i.src='https://aobestats.com/beacon?d='+location.hostname+'&p='+encodeURIComponent(location.pathname)+'&t='+Date.now();}}catch(e){{}}}})();</script>
 </head><body>
 <header><div class="wrap"><img class="logo-img" src="/logo.png"
 alt="FixMyCover">
@@ -344,6 +345,7 @@ service of FixMyCover &middot; fixmycover.com<br>
 Questions? Email <a href="mailto:thestandardgloryshop@gmail.com">
 thestandardgloryshop@gmail.com</a>
 """ + SPONSOR_CREDIT + """</div></footer>
+<script>(function(){try{var i=new Image();i.src='https://aobestats.com/beacon?d='+location.hostname+'&p='+encodeURIComponent(location.pathname)+'&t='+Date.now();}catch(e){}})();</script>
 </body></html>"""
     head = head.replace('<header class="works-head">',
                         billboard_html() + '<header class="works-head">', 1)
