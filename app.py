@@ -342,8 +342,8 @@ def _works_page(title: str, body: str) -> bytes:
     foot = """</div></main>
 <footer><div class="wrap">AOBE Publishing &middot; A publishing
 service of FixMyCover &middot; fixmycover.com<br>
-Questions? Email <a href="mailto:thestandardgloryshop@gmail.com">
-thestandardgloryshop@gmail.com</a>
+Questions? Email <a href="mailto:aobeinc.27@gmail.com">
+aobeinc.27@gmail.com</a>
 """ + SPONSOR_CREDIT + """</div></footer>
 <script>(function(){try{var i=new Image();i.src='https://aobestats.com/beacon?d='+location.hostname+'&p='+encodeURIComponent(location.pathname)+'&t='+Date.now();}catch(e){}})();</script>
 </body></html>"""
@@ -483,7 +483,7 @@ def works_page() -> bytes:
     else:
         audio_buy = (
             '<p><a class="btn buy" '
-            'href="mailto:thestandardgloryshop@gmail.com">Email us to '
+            'href="mailto:aobeinc.27@gmail.com">Email us to '
             'add the audiobook — $299</a></p>')
     body = f"""
 <div style="text-align:center;margin:4px 0 10px"><img src="/aobe-publishing-logo.webp" alt="AOBE Publishing" style="width:min(680px,96%);height:auto"></div>
@@ -662,7 +662,7 @@ yours</li>
 <p>It is a second full publishing job at the same flat price. No
 bundle math, no fine print.</p>
 <p><a class="btn buy"
-href="mailto:thestandardgloryshop@gmail.com">Email us to start your
+href="mailto:aobeinc.27@gmail.com">Email us to start your
 Spanish book — $499</a></p>
 <p class="muted small">We reply within one business day with exactly
 what happens next and your checkout link — before you pay a
@@ -697,8 +697,8 @@ your yes.</p>
 <div class="card">
 <h2>Questions?</h2>
 <p>Email
-<a href="mailto:thestandardgloryshop@gmail.com">
-thestandardgloryshop@gmail.com</a> — a person answers, not a
+<a href="mailto:aobeinc.27@gmail.com">
+aobeinc.27@gmail.com</a> — a person answers, not a
 portal.</p>
 <p>Just need a cover fixed? That is our sister service:
 <a href="https://fixmycover.com/">FixMyCover</a> — $17.99 a
